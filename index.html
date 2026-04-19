@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<meta name="theme-color" content="#0f172a" />
+<title>โทรซ้ำอัตโนมัติ - Auto Redial</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --card-2: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #22c55e;
+    --primary-2: #16a34a;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --info: #3b82f6;
+    --border: #475569;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Sarabun", "Noto Sans Thai", sans-serif;
+    min-height: 100vh;
+    overscroll-behavior: none;
+  }
+  .container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 16px;
+    padding-bottom: 32px;
+  }
+  header {
+    text-align: center;
+    padding: 12px 0 20px;
+  }
+  header h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 14px;
+    border: 1px solid var(--border);
+  }
+  label {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  input[type="tel"], input[type="number"] {
+    width: 100%;
+    padding: 14px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    outline: none;
+  }
+  input[type="tel"]:focus, input[type="number"]:focus {
+    border-color: var(--primary);
+  }
+  .row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .row > * { flex: 1; }
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: none;
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    transition: transform .05s ease, opacity .15s;
+    user-select: none;
+  }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn-call { background: var(--primary); font-size: 18px; padding: 18px; }
+  .btn-call:hover { background: var(--primary-2); }
+  .btn-stop { background: var(--danger); }
+  .btn-success { background: var(--primary); }
+  .btn-warn { background: var(--warn); color: #1e293b; }
+  .btn-info { background: var(--info); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-icon {
+    font-size: 20px;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    text-align: center;
+  }
+  .stat {
+    background: var(--card-2);
+    border-radius: 10px;
+    padding: 10px 4px;
+  }
+  .stat .num {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+  .stat .label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 4px 0;
+  }
+  .toggle-label {
+    font-size: 14px;
+  }
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 28px;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    transition: .2s;
+  }
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 22px; width: 22px;
+    left: 2px; bottom: 2px;
+    background: #fff;
+    border-radius: 50%;
+    transition: .2s;
+  }
+  input:checked + .slider { background: var(--primary); border-color: var(--primary); }
+  input:checked + .slider:before { transform: translateX(20px); }
+
+  .countdown {
+    text-align: center;
+    padding: 16px 8px;
+  }
+  .countdown .num {
+    font-size: 56px;
+    font-weight: 800;
+    color: var(--warn);
+    line-height: 1;
+  }
+  .countdown .text {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 4px;
+  }
+  .status {
+    text-align: center;
+    font-size: 14px;
+    color: var(--muted);
+    padding: 8px;
+    min-height: 20px;
+  }
+  .status.active { color: var(--warn); font-weight: 600; }
+  .history {
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+  }
+  .history-item:last-child { border-bottom: none; }
+  .history-item .time { color: var(--muted); font-size: 12px; }
+  .history-item .badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .badge.ok { background: var(--primary); color: #fff; }
+  .badge.no { background: var(--card-2); color: var(--muted); }
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    padding: 16px 8px;
+    font-size: 13px;
+  }
+  .quick-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .quick-chip {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .quick-chip:active { background: var(--border); }
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin: 0 0 10px;
+  }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 11px;
+    padding: 16px 0 0;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>โทรซ้ำอัตโนมัติ</h1>
+    <p>Auto Redial — โทรจนกว่าจะติด</p>
+  </header>
+
+  <div class="card">
+    <label for="phone">เบอร์ปลายทาง</label>
+    <input id="phone" type="tel" inputmode="tel" placeholder="0xx-xxx-xxxx" autocomplete="tel" value="0962499552" />
+    <div class="quick-list" id="quickList"></div>
+  </div>
+
+  <div class="card">
+    <div class="toggle">
+      <span class="toggle-label">โหมดโทรซ้ำอัตโนมัติ</span>
+      <label class="switch">
+        <input type="checkbox" id="autoMode" checked />
+        <span class="slider"></span>
+      </label>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div>
+        <label for="delay">หน่วงก่อนโทรซ้ำ (วินาที)</label>
+        <input id="delay" type="number" min="1" max="300" value="5" />
+      </div>
+      <div>
+        <label for="maxTries">จำกัดครั้ง (0 = ไม่จำกัด)</label>
+        <input id="maxTries" type="number" min="0" max="999" value="0" />
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <button id="callBtn" class="btn btn-call">
+      <span class="btn-icon">📞</span>
+      <span>โทรเลย</span>
+    </button>
+
+    <div id="countdown" class="countdown" style="display:none">
+      <div class="num" id="cdNum">5</div>
+      <div class="text">จะโทรซ้ำใน...</div>
+    </div>
+
+    <div id="status" class="status">พร้อมโทร</div>
+
+    <div id="afterCallBtns" class="row" style="display:none; margin-top:8px">
+      <button id="connectedBtn" class="btn btn-success">
+        <span>✅</span><span>ติดแล้ว</span>
+      </button>
+      <button id="retryBtn" class="btn btn-warn">
+        <span>🔁</span><span>ไม่ติด ลองใหม่</span>
+      </button>
+    </div>
+
+    <div id="stopRow" style="display:none; margin-top:8px">
+      <button id="stopBtn" class="btn btn-stop">
+        <span>⏹</span><span>หยุดโทรซ้ำ</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="section-title">สถิติ</h3>
+    <div class="stats">
+      <div class="stat">
+        <div class="num" id="statTries">0</div>
+        <div class="label">ครั้งที่โทร</div>
+      </div>
+      <div class="stat">
+        <div class="num" id="statConnected">0</div>
+        <div class="label">ติดแล้ว</div>
+      </div>
+      <div class="stat">
+        <div class="num" id="statTotal">0</div>
+        <div class="label">รวมทั้งหมด</div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="resetSession" class="btn btn-ghost">รีเซ็ตรอบนี้</button>
+      <button id="clearAll" class="btn btn-ghost">ล้างประวัติ</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="section-title">ประวัติการโทร</h3>
+    <div id="history" class="history"></div>
+  </div>
+
+  <footer>
+    เปิด dialer ของเครื่องอัตโนมัติ • บันทึกข้อมูลในเครื่องเท่านั้น
+  </footer>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  const STORAGE_KEY = 'autoRedial.v1';
+  const $ = (id) => document.getElementById(id);
+
+  const DEFAULT_PHONE = '0962499552';
+  const state = {
+    phone: DEFAULT_PHONE,
+    autoMode: true,
+    delay: 5,
+    maxTries: 0,
+    sessionTries: 0,
+    sessionConnected: 0,
+    totalTries: 0,
+    history: [],
+    quickNumbers: [DEFAULT_PHONE],
+    running: false,
+    countdownTimer: null,
+    countdownLeft: 0,
+  };
+
+  function save() {
+    try {
+      const data = {
+        phone: state.phone,
+        autoMode: state.autoMode,
+        delay: state.delay,
+        maxTries: state.maxTries,
+        totalTries: state.totalTries,
+        history: state.history.slice(0, 50),
+        quickNumbers: state.quickNumbers.slice(0, 8),
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {}
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      Object.assign(state, data);
+    } catch (e) {}
+  }
+
+  function formatTime(ts) {
+    const d = new Date(ts);
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  }
+
+  function sanitizePhone(p) {
+    return (p || '').replace(/[^\d+*#]/g, '');
+  }
+
+  function setStatus(msg, active) {
+    const el = $('status');
+    el.textContent = msg;
+    el.classList.toggle('active', !!active);
+  }
+
+  function renderStats() {
+    $('statTries').textContent = state.sessionTries;
+    $('statConnected').textContent = state.sessionConnected;
+    $('statTotal').textContent = state.totalTries;
+  }
+
+  function renderHistory() {
+    const box = $('history');
+    box.innerHTML = '';
+    if (!state.history.length) {
+      box.innerHTML = '<div class="empty">ยังไม่มีประวัติ</div>';
+      return;
+    }
+    state.history.forEach((h) => {
+      const row = document.createElement('div');
+      row.className = 'history-item';
+      const left = document.createElement('div');
+      left.innerHTML = `<div><strong>${h.phone}</strong></div><div class="time">${formatTime(h.ts)} • ครั้งที่ ${h.try}</div>`;
+      const right = document.createElement('span');
+      right.className = 'badge ' + (h.connected ? 'ok' : 'no');
+      right.textContent = h.connected ? 'ติด' : 'ไม่ติด';
+      row.appendChild(left);
+      row.appendChild(right);
+      box.appendChild(row);
+    });
+  }
+
+  function renderQuickList() {
+    const box = $('quickList');
+    box.innerHTML = '';
+    state.quickNumbers.forEach((num) => {
+      const chip = document.createElement('button');
+      chip.className = 'quick-chip';
+      chip.type = 'button';
+      chip.textContent = num;
+      chip.addEventListener('click', () => {
+        $('phone').value = num;
+        state.phone = num;
+        save();
+      });
+      box.appendChild(chip);
+    });
+  }
+
+  function pushQuick(num) {
+    if (!num) return;
+    state.quickNumbers = [num, ...state.quickNumbers.filter((n) => n !== num)].slice(0, 8);
+    renderQuickList();
+  }
+
+  function placeCall() {
+    const phone = sanitizePhone($('phone').value);
+    if (!phone) {
+      setStatus('กรุณากรอกเบอร์ปลายทาง');
+      return false;
+    }
+    state.phone = phone;
+    state.sessionTries += 1;
+    state.totalTries += 1;
+    pushQuick(phone);
+    state.history.unshift({
+      phone,
+      try: state.sessionTries,
+      ts: Date.now(),
+      connected: false,
+    });
+    save();
+    renderStats();
+    renderHistory();
+
+    setStatus(`กำลังโทรครั้งที่ ${state.sessionTries}...`, true);
+    showAfterCallButtons(true);
+
+    try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
+
+    window.location.href = 'tel:' + phone;
+    return true;
+  }
+
+  function markConnected() {
+    if (state.history.length) {
+      state.history[0].connected = true;
+      state.sessionConnected += 1;
+    }
+    stopAuto();
+    setStatus('สำเร็จ! เบอร์ติดแล้ว ✅');
+    showAfterCallButtons(false);
+    save();
+    renderStats();
+    renderHistory();
+  }
+
+  function showAfterCallButtons(show) {
+    $('afterCallBtns').style.display = show ? 'flex' : 'none';
+  }
+
+  function startCountdown() {
+    clearCountdown();
+    if (state.maxTries > 0 && state.sessionTries >= state.maxTries) {
+      setStatus(`ครบจำนวนครั้งที่จำกัด (${state.maxTries})`);
+      stopAuto();
+      return;
+    }
+    state.running = true;
+    state.countdownLeft = Math.max(1, parseInt(state.delay, 10) || 5);
+    $('countdown').style.display = 'block';
+    $('stopRow').style.display = 'block';
+    $('cdNum').textContent = state.countdownLeft;
+    setStatus('นับถอยหลังก่อนโทรซ้ำ', true);
+    state.countdownTimer = setInterval(() => {
+      state.countdownLeft -= 1;
+      $('cdNum').textContent = state.countdownLeft;
+      if (state.countdownLeft <= 0) {
+        clearCountdown();
+        placeCall();
+        if (state.autoMode) {
+          startCountdown();
+        }
+      }
+    }, 1000);
+  }
+
+  function clearCountdown() {
+    if (state.countdownTimer) {
+      clearInterval(state.countdownTimer);
+      state.countdownTimer = null;
+    }
+    $('countdown').style.display = 'none';
+  }
+
+  function stopAuto() {
+    state.running = false;
+    clearCountdown();
+    $('stopRow').style.display = 'none';
+  }
+
+  function bind() {
+    $('phone').addEventListener('input', (e) => {
+      state.phone = e.target.value;
+      save();
+    });
+    $('autoMode').addEventListener('change', (e) => {
+      state.autoMode = e.target.checked;
+      save();
+    });
+    $('delay').addEventListener('change', (e) => {
+      state.delay = Math.max(1, parseInt(e.target.value, 10) || 5);
+      e.target.value = state.delay;
+      save();
+    });
+    $('maxTries').addEventListener('change', (e) => {
+      state.maxTries = Math.max(0, parseInt(e.target.value, 10) || 0);
+      e.target.value = state.maxTries;
+      save();
+    });
+    $('callBtn').addEventListener('click', () => {
+      stopAuto();
+      const ok = placeCall();
+      if (ok && state.autoMode) startCountdown();
+    });
+    $('connectedBtn').addEventListener('click', markConnected);
+    $('retryBtn').addEventListener('click', () => {
+      placeCall();
+      if (state.autoMode) startCountdown();
+    });
+    $('stopBtn').addEventListener('click', () => {
+      stopAuto();
+      setStatus('หยุดการโทรซ้ำแล้ว');
+    });
+    $('resetSession').addEventListener('click', () => {
+      state.sessionTries = 0;
+      state.sessionConnected = 0;
+      stopAuto();
+      setStatus('รีเซ็ตรอบนี้แล้ว');
+      renderStats();
+    });
+    $('clearAll').addEventListener('click', () => {
+      if (!confirm('ลบประวัติทั้งหมด?')) return;
+      state.history = [];
+      save();
+      renderHistory();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.autoMode && state.running) {
+        if (!state.countdownTimer) startCountdown();
+      }
+    });
+  }
+
+  function init() {
+    load();
+    if (!state.phone) state.phone = DEFAULT_PHONE;
+    if (!state.quickNumbers || !state.quickNumbers.length) {
+      state.quickNumbers = [DEFAULT_PHONE];
+    } else if (!state.quickNumbers.includes(DEFAULT_PHONE)) {
+      state.quickNumbers = [DEFAULT_PHONE, ...state.quickNumbers].slice(0, 8);
+    }
+    $('phone').value = state.phone;
+    $('autoMode').checked = !!state.autoMode;
+    $('delay').value = state.delay || 5;
+    $('maxTries').value = state.maxTries || 0;
+    renderQuickList();
+    renderStats();
+    renderHistory();
+    bind();
+    setStatus(`พร้อมโทร ${state.phone}`);
+    save();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>

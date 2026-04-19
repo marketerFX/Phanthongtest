@@ -1,0 +1,12 @@
+{
+  "name": "โทรซ้ำอัตโนมัติ",
+  "short_name": "AutoRedial",
+  "description": "โทรหาเบอร์ปลายทางจนกว่าจะติด",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "lang": "th",
+  "icons": []
+}
