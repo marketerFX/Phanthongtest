@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">โทรซ้ำอัตโนมัติ</string>
+    <string name="subtitle">Auto Redial — โทรจนกว่าจะติด</string>
+    <string name="phone_label">เบอร์ปลายทาง</string>
+    <string name="delay_label">หน่วง (วิ)</string>
+    <string name="min_connected_label">ติดเมื่อ ≥ (วิ)</string>
+    <string name="max_tries_label">จำกัด (0=ไม่จำกัด)</string>
+    <string name="start_auto">▶ เริ่มโทรซ้ำอัตโนมัติ</string>
+    <string name="stop_auto">⏹ หยุด</string>
+    <string name="call_once">📞 โทรครั้งเดียว</string>
+    <string name="reset">รีเซ็ตรอบ</string>
+    <string name="stat_session">รอบนี้</string>
+    <string name="stat_total">รวมทั้งหมด</string>
+    <string name="history_title">ประวัติ</string>
+    <string name="history_line">[%1$s] ครั้งที่ %2$d → %3$s</string>
+    <string name="status_idle">พร้อมโทร</string>
+    <string name="status_calling">กำลังโทรครั้งที่ %1$d…</string>
+    <string name="status_in_call">กำลังคุย / รอรับสาย…</string>
+    <string name="status_call_ended">วางสายแล้ว (%1$d วิ)</string>
+    <string name="status_waiting">นับถอยหลังก่อนโทรซ้ำ…</string>
+    <string name="status_connected">ติดแล้ว ✅ คุย %1$d วิ</string>
+    <string name="status_stopped">หยุดการโทรซ้ำ</string>
+    <string name="status_limit">ครบจำนวน %1$d ครั้ง</string>
+    <string name="permission_required">ต้องอนุญาต Phone permission ก่อนใช้งาน</string>
+    <string name="enter_phone">กรุณากรอกเบอร์ปลายทาง</string>
+</resources>
