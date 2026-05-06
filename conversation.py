@@ -9,7 +9,7 @@ from market_data import MarketBrief, format_market_brief
 from prompts import FUNDAMENTAL_PROMPT, TECHNICAL_PROMPT
 
 
-def build_agents(model: str = "claude-opus-4-7") -> tuple[TradingAgent, TradingAgent]:
+def build_agents(model: str = "anthropic/claude-sonnet-4.5") -> tuple[TradingAgent, TradingAgent]:
     ta = TradingAgent(name="นักเทคนิค", system_prompt=TECHNICAL_PROMPT, model=model)
     fa = TradingAgent(
         name="นักปัจจัยพื้นฐาน", system_prompt=FUNDAMENTAL_PROMPT, model=model
@@ -20,7 +20,7 @@ def build_agents(model: str = "claude-opus-4-7") -> tuple[TradingAgent, TradingA
 def run_conversation(
     ticker: str,
     num_turns: int = 6,
-    model: str = "claude-opus-4-7",
+    model: str = "anthropic/claude-sonnet-4.5",
 ) -> Iterator[tuple[str, str, MarketBrief]]:
     """Generator ที่ยิลด์ (speaker, message, brief) ทีละเทิร์น
 

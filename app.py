@@ -37,18 +37,31 @@ with st.sidebar:
 
     num_turns = st.slider("จำนวนเทิร์นสนทนา", min_value=4, max_value=10, value=6)
 
-    model = st.selectbox(
-        "โมเดล Claude",
-        ["claude-sonnet-4-6", "claude-opus-4-7", "claude-haiku-4-5"],
+    MODEL_PRESETS = [
+        "anthropic/claude-sonnet-4.5",
+        "anthropic/claude-opus-4.5",
+        "openai/gpt-4o",
+        "openai/gpt-4o-mini",
+        "google/gemini-2.5-pro",
+        "google/gemini-2.5-flash",
+        "(พิมพ์เอง)",
+    ]
+    model_choice = st.selectbox(
+        "โมเดล (OpenRouter)",
+        MODEL_PRESETS,
         index=0,
-        help="Sonnet 4.6 คุ้มค่าที่สุดสำหรับงานนี้ Opus 4.7 ฉลาดสุด Haiku เร็วและถูกสุด",
+        help="ดู ID โมเดลทั้งหมดที่ openrouter.ai/models",
     )
+    if model_choice == "(พิมพ์เอง)":
+        model = st.text_input("ใส่ model ID", value="anthropic/claude-sonnet-4.5")
+    else:
+        model = model_choice
 
     start = st.button("🚀 เริ่มสนทนา", type="primary", use_container_width=True)
 
     st.divider()
-    if not os.getenv("ANTHROPIC_API_KEY"):
-        st.error("ยังไม่ได้ตั้ง ANTHROPIC_API_KEY (ใส่ในไฟล์ .env)")
+    if not os.getenv("OPENROUTER_API_KEY"):
+        st.error("ยังไม่ได้ตั้ง OPENROUTER_API_KEY (ใส่ในไฟล์ .env)")
 
 # Main area
 if start:
@@ -56,8 +69,8 @@ if start:
         st.error("กรุณาระบุ ticker ก่อนเริ่มสนทนา")
         st.stop()
 
-    if not os.getenv("ANTHROPIC_API_KEY"):
-        st.error("ไม่พบ ANTHROPIC_API_KEY — ใส่ในไฟล์ .env แล้วรันใหม่")
+    if not os.getenv("OPENROUTER_API_KEY"):
+        st.error("ไม่พบ OPENROUTER_API_KEY — ใส่ในไฟล์ .env แล้วรันใหม่")
         st.stop()
 
     try:

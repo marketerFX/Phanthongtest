@@ -1,24 +1,40 @@
-"""TradingAgent — ห่อ Claude API call สำหรับบอทแต่ละตัว"""
+"""TradingAgent — ห่อ OpenRouter (OpenAI-compatible API) call สำหรับบอทแต่ละตัว
+
+ใช้ OpenAI SDK ชี้ไปที่ OpenRouter เพื่อให้เลือกได้หลายโมเดลในแอปเดียว
+(Claude, GPT, Gemini ฯลฯ)
+"""
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass, field
 
-import anthropic
+from openai import OpenAI
+
+
+def _make_client() -> OpenAI:
+    return OpenAI(
+        api_key=os.getenv("OPENROUTER_API_KEY"),
+        base_url="https://openrouter.ai/api/v1",
+        default_headers={
+            "HTTP-Referer": os.getenv("OPENROUTER_REFERER", "http://localhost"),
+            "X-Title": "TA-vs-FA Trading Bot",
+        },
+    )
 
 
 @dataclass
 class TradingAgent:
     name: str
     system_prompt: str
-    model: str = "claude-opus-4-7"
+    model: str = "anthropic/claude-sonnet-4.5"
     max_tokens: int = 1024
-    client: anthropic.Anthropic = field(default_factory=anthropic.Anthropic)
+    client: OpenAI = field(default_factory=_make_client)
 
     def respond(self, market_brief: str, transcript: list[dict]) -> str:
         """สร้างคำตอบรอบถัดไปของบอทตัวนี้
 
-        - market_brief: ข้อความสรุปข้อมูลตลาด (คงที่ตลอดเซสชัน — ใช้ prompt caching)
+        - market_brief: ข้อความสรุปข้อมูลตลาด
         - transcript: ลิสต์ของ {"speaker": str, "text": str} ตามลำดับ
         """
         if transcript:
@@ -38,20 +54,12 @@ class TradingAgent:
                 f"ด้วยมุมมองเริ่มต้นต่อสินทรัพย์นี้ (3-6 บรรทัด ภาษาไทย)"
             )
 
-        response = self.client.messages.create(
+        response = self.client.chat.completions.create(
             model=self.model,
             max_tokens=self.max_tokens,
-            system=[
-                {
-                    "type": "text",
-                    "text": self.system_prompt,
-                    "cache_control": {"type": "ephemeral"},
-                }
+            messages=[
+                {"role": "system", "content": self.system_prompt},
+                {"role": "user", "content": user_content},
             ],
-            messages=[{"role": "user", "content": user_content}],
         )
-
-        for block in response.content:
-            if block.type == "text":
-                return block.text.strip()
-        return ""
+        return (response.choices[0].message.content or "").strip()
